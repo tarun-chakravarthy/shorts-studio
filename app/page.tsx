@@ -34,7 +34,7 @@ export default async function TodayPage() {
       <section aria-label="Today" className="flex min-w-0 flex-[999_1_560px] flex-col gap-7">
         <div>
           <p className="text-sm text-muted-foreground">{date}</p>
-          <h1 className="mt-1 mb-2.5 font-display text-4xl font-bold leading-none [font-stretch:82%] sm:text-5xl">{greeting()}, Mr.T</h1>
+          <h1 className="mt-1 mb-2.5 font-display text-4xl font-semibold leading-none tracking-tight sm:text-5xl">{greeting()}, Mr.T</h1>
           <p className="max-w-2xl text-lg">
             {insights.findings[0] ?? "Here's where things stand."}{" "}
             {asks > 0 ? <b className="text-destructive">{asks} {asks === 1 ? "thing needs" : "things need"} you.</b> : <b className="text-primary">Nothing needs you.</b>}
@@ -51,7 +51,7 @@ export default async function TodayPage() {
                     <span className="capitalize">{p.step} · {p.series}</span>
                     {p.postOn && <span>Post {p.postOn}</span>}
                   </div>
-                  <CardTitle className="font-display text-2xl">{p.title}</CardTitle>
+                  <CardTitle className="font-display text-2xl tracking-tight">{p.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
                   {p.script && (

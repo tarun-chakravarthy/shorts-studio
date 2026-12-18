@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -16,9 +17,10 @@ export function SiteHeader() {
     <header className="border-b">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary font-display text-lg font-extrabold text-primary-foreground">T</span>
-          <span className="font-display text-xl font-bold [font-stretch:85%]">Shorts studio</span>
+          <span className="grid size-8 place-items-center rounded-lg bg-primary text-base font-bold text-primary-foreground">T</span>
+          <span className="text-lg font-semibold tracking-tight">Shorts studio</span>
         </Link>
+        <div className="flex items-center gap-1">
         <nav aria-label="Main" className="flex gap-1">
           {NAV.map((n) => {
             const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
@@ -34,6 +36,8 @@ export function SiteHeader() {
             );
           })}
         </nav>
+        <ThemeToggle />
+        </div>
       </div>
     </header>
   );

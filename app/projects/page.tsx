@@ -15,7 +15,7 @@ export default async function ProjectsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-4xl font-bold [font-stretch:82%] sm:text-5xl">Projects</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Projects</h1>
         {isReadOnly() && <Badge variant="outline">Read-only: no database connected</Badge>}
       </div>
       <Card>

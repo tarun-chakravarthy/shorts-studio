@@ -31,7 +31,7 @@ export default async function ProjectPage({ params }: Props) {
         <Link href="/projects" className="text-sm text-muted-foreground hover:text-foreground">← Projects</Link>
         <div>
           <div className="flex flex-wrap gap-2"><Badge className="capitalize">{p.step}</Badge>{p.series && <Badge variant="outline">{p.series}</Badge>}</div>
-          <h1 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">{p.title}</h1>
+          <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{p.title}</h1>
           {p.titleEn && <p className="mt-1 text-muted-foreground">{p.titleEn}</p>}
         </div>
         {p.why && <p className="text-lg">{p.why}</p>}

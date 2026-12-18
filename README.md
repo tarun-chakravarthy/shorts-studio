@@ -4,7 +4,7 @@ Mr_Teee's studio: what needs you today, what's working on YouTube and Instagram,
 
 ## Stack
 - **Next.js 15** (App Router, React 19, TypeScript, server components, hourly caching)
-- **Tailwind v4 + shadcn/ui** components themed only through tokens in `app/globals.css` (peacock & marigold)
+- **Tailwind v4 + shadcn/ui** components themed only through tokens in `app/globals.css`: Studio Light and Studio Dark, following the device setting with a manual switch
 - **Recharts** via the shadcn chart pattern, **TanStack Table** for sortable tables, **lucide** icons
 - **Drizzle ORM** on **Neon Postgres** (`lib/db/schema.ts`), **zod** validation
 - **Playwright** end-to-end tests (desktop + phone)
@@ -39,7 +39,7 @@ npm test
 ```
 
 ## Where to change things
-- Colours and radius: `app/globals.css` tokens
+- Colours and radius: `app/globals.css` (`:root` is light, `.dark` is dark)
 - How videos are grouped (News, Devotion, Places): `lib/data/classify.ts`
 - Niche and trends: `content/plan.json`
 - Starting projects: `lib/repo/seed.ts`

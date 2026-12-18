@@ -1,35 +1,68 @@
 @import "tailwindcss";
 
-/* Peacock & marigold theme. shadcn tokens: change colours here only. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Studio Light (default) and Studio Dark. shadcn tokens: change colours here only.
+   YouTube red for actions, Instagram magenta for "needs you", violet while Claude works. */
 :root {
-  --radius: 1rem;
-  --background: oklch(0.255 0.04 200);      /* deep peacock teal */
-  --foreground: oklch(0.96 0.01 160);
-  --card: oklch(0.31 0.045 200);
-  --card-foreground: oklch(0.96 0.01 160);
-  --popover: oklch(0.31 0.045 200);
-  --popover-foreground: oklch(0.96 0.01 160);
-  --primary: oklch(0.79 0.15 75);           /* marigold: done, agreed, main action */
-  --primary-foreground: oklch(0.2 0.04 75);
-  --secondary: oklch(0.36 0.045 200);
-  --secondary-foreground: oklch(0.96 0.01 160);
-  --muted: oklch(0.36 0.045 200);
-  --muted-foreground: oklch(0.8 0.03 180);
-  --accent: oklch(0.36 0.045 200);
-  --accent-foreground: oklch(0.96 0.01 160);
-  --destructive: oklch(0.7 0.16 33);        /* kumkum: only what needs you */
-  --destructive-foreground: oklch(0.2 0.04 33);
-  --info: oklch(0.81 0.09 180);             /* Claude is working */
-  --border: oklch(0.4 0.045 200);
-  --input: oklch(0.4 0.045 200);
-  --ring: oklch(0.79 0.15 75);
-  --chart-1: oklch(0.79 0.15 75);
-  --chart-2: oklch(0.81 0.09 180);
-  --chart-3: oklch(0.7 0.16 33);
-  --chart-4: oklch(0.62 0.04 190);
-  --chart-5: oklch(0.88 0.08 95);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Anek Telugu", "Noto Sans Telugu", "Inter", ui-sans-serif, sans-serif;
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #0f0f0f;
+  --card: #f2f2f2;
+  --card-foreground: #0f0f0f;
+  --popover: #ffffff;
+  --popover-foreground: #0f0f0f;
+  --primary: #e00025;
+  --primary-foreground: #ffffff;
+  --secondary: #e6e6e6;
+  --secondary-foreground: #0f0f0f;
+  --muted: #e6e6e6;
+  --muted-foreground: #5c5c5c;
+  --accent: #e6e6e6;
+  --accent-foreground: #0f0f0f;
+  --destructive: #c13584;
+  --destructive-foreground: #ffffff;
+  --info: #5b51d8;
+  --border: #d6d6d6;
+  --input: #d6d6d6;
+  --ring: #e00025;
+  --chart-1: #e00025;
+  --chart-2: #5b51d8;
+  --chart-3: #c13584;
+  --chart-4: #9e9e9e;
+  --chart-5: #fcaf45;
+  --font-sans: "Inter", "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0f0f0f;
+  --foreground: #f1f1f1;
+  --card: #1f1f1f;
+  --card-foreground: #f1f1f1;
+  --popover: #1f1f1f;
+  --popover-foreground: #f1f1f1;
+  --primary: #ff4e5e;
+  --primary-foreground: #0f0f0f;
+  --secondary: #2e2e2e;
+  --secondary-foreground: #f1f1f1;
+  --muted: #2e2e2e;
+  --muted-foreground: #aaaaaa;
+  --accent: #2e2e2e;
+  --accent-foreground: #f1f1f1;
+  --destructive: #e04ba0;
+  --destructive-foreground: #0f0f0f;
+  --info: #8f87f1;
+  --border: #3a3a3a;
+  --input: #3a3a3a;
+  --ring: #ff4e5e;
+  --chart-1: #ff4e5e;
+  --chart-2: #8f87f1;
+  --chart-3: #e04ba0;
+  --chart-4: #6e6e6e;
+  --chart-5: #fcaf45;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -68,7 +101,6 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  html { color-scheme: dark; }
   body { @apply bg-background text-foreground font-sans antialiased; }
 }
 

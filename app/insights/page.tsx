@@ -22,7 +22,7 @@ export default async function InsightsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-4xl font-bold [font-stretch:82%] sm:text-5xl">Insights</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Insights</h1>
         <div className="flex gap-2">
           {([["youtube", "YouTube"], ["instagram", "Instagram"]] as const).map(([k, name]) => (
             <Badge key={k} variant={i.sources[k] === "live" ? "default" : "outline"}>
