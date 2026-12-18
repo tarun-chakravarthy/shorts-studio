@@ -93,3 +93,16 @@ test("Follows the device's dark setting by default", async ({ page }) => {
   await page.goto("/insights");
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
+
+test("Deleting asks first, and Cancel or Escape backs out", async ({ page }) => {
+  await page.goto("/projects/aus-shock-te");
+  await page.getByRole("button", { name: "Delete project" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("can't be undone");
+  await expect(dialog.getByRole("button", { name: "Delete for good" })).toBeDisabled(); // read-only without a database
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Delete project" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});

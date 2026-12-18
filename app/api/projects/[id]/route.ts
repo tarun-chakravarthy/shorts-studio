@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { actOnProject, getProject, projectAction, projectPatch, ReadOnlyError, StageError, updateProject } from "@/lib/repo/projects";
+import { actOnProject, deleteProject, getProject, projectAction, projectPatch, ReadOnlyError, StageError, updateProject } from "@/lib/repo/projects";
 import type { Project } from "@/lib/db/schema";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -40,6 +40,18 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid action", issues: parsed.error.issues }, { status: 400 });
   try {
     return done(await actOnProject((await params).id, parsed.data));
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** DELETE /api/projects/:id: removes the project and its storyboard for good (needs a database). */
+export async function DELETE(_req: Request, { params }: Ctx) {
+  const id = (await params).id;
+  try {
+    if (!(await deleteProject(id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    ["/", "/projects"].forEach((p) => revalidatePath(p));
+    return NextResponse.json({ deleted: id });
   } catch (e) {
     return fail(e);
   }

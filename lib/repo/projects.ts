@@ -110,4 +110,14 @@ export async function actOnProject(id: string, a: z.infer<typeof projectAction>)
   return save(id, { stage: next, status: sb[next] ? "review" : "draft" });
 }
 
+/** Deletes a project and its storyboard for good. Returns false if it didn't exist. */
+export async function deleteProject(id: string): Promise<boolean> {
+  if (!db) {
+    if (!seedProjects.some((p) => p.id === id)) return false;
+    throw new ReadOnlyError();
+  }
+  const rows = await db.delete(projects).where(eq(projects.id, id)).returning({ id: projects.id });
+  return rows.length > 0;
+}
+
 export const isReadOnly = () => !db;

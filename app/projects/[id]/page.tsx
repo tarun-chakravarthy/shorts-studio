@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { ActionButton } from "@/components/project/action-button";
 import { AskClaude } from "@/components/project/ask-claude";
+import { DeleteProject } from "@/components/project/delete-project";
 import { STATUS_LABEL, STATUS_VARIANT } from "@/components/project/status";
 import { STAGE_BODY } from "@/components/storyboard/stage-bodies";
 import { StageRail } from "@/components/storyboard/stage-rail";
@@ -42,7 +43,9 @@ export default async function StoryboardPage({ params }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <Link href="/projects" className="text-sm text-muted-foreground hover:text-foreground">← Projects</Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/projects" className="text-sm text-muted-foreground hover:text-foreground">← Projects</Link>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={STATUS_VARIANT[p.status]}>{STATUS_LABEL[p.status]}</Badge>
           {p.series && <Badge variant="outline">{p.series}</Badge>}
@@ -121,6 +124,10 @@ export default async function StoryboardPage({ params }: Props) {
             );
           })}
         </div>
+      </div>
+
+      <div className="border-t pt-6">
+        <DeleteProject id={p.id} title={p.title} readOnly={readOnly} />
       </div>
     </div>
   );

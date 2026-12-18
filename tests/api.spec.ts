@@ -52,6 +52,11 @@ test.describe("API", () => {
     expect((await request.post("/api/projects/parcel-scam-te", { data: { action: "approve" } })).status()).toBe(503);
   });
 
+  test("DELETE: 404 for a missing project, refused without a database", async ({ request }) => {
+    expect((await request.delete("/api/projects/missing")).status()).toBe(404);
+    expect((await request.delete("/api/projects/aus-shock-te")).status()).toBe(503);
+  });
+
   test("Unknown project is a 404", async ({ request }) => {
     expect((await request.get("/api/projects/missing")).status()).toBe(404);
   });
