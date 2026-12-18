@@ -11,9 +11,10 @@
     "test:ui": "playwright test --ui",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:seed": "tsx scripts/seed.ts",
     "google-token": "node scripts/google-token.mjs",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "vercel-build": "tsx scripts/db-setup.ts && next build",
+    "db:setup": "tsx scripts/db-setup.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

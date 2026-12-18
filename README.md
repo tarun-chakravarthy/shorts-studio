@@ -33,7 +33,7 @@ Story writes the beats; Scenes and Audio fill each beat; Final draft is one tabl
 With no keys it shows the 18 Dec 2026 snapshot and seed projects, read-only. Add these in Vercel → Project → Settings → Environment Variables:
 
 1. **`APP_PASSWORD`**: keeps it private (browser asks for any user name + this password). **`API_KEY`**: a long random string that lets Claude save stages through the API. With a database but neither set, saving is refused.
-2. **`DATABASE_URL`**: Vercel → Storage → create Neon Postgres. Then locally: `npm run db:push && npm run db:seed`.
+2. **`DATABASE_URL`**: Vercel → Storage → create Neon Postgres. Every deploy then applies migrations and, on an empty database, loads the starting projects (`scripts/db-setup.ts`).
 3. **YouTube** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`):
    Google Cloud → enable *YouTube Data API v3* and *YouTube Analytics API* → OAuth consent screen (External, then **Publish**, or the token expires in 7 days) → OAuth client ID, type *Desktop app* → on your Mac run `GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=… npm run google-token`.
 4. **Instagram** (`IG_ACCESS_TOKEN`): Meta for Developers → app with *Instagram API with Instagram Login* → long-lived token with `instagram_business_basic` and `instagram_business_manage_insights` (lasts 60 days).
