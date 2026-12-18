@@ -1,44 +1,77 @@
-:root{color-scheme:light dark;--bg:light-dark(#fbf9f4,#131312);--ink:light-dark(#1d1c1a,#ece9e2);--mut:light-dark(#6c6963,#a09c94);--line:light-dark(#e5e0d5,#2c2b28);--soft:light-dark(#f2eee5,#1c1b19);--gold:#e0a100;--gi:#1a1300;--red:#c8102e}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Anek Telugu",system-ui,sans-serif}
-a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}a:hover{text-decoration-color:var(--gold)}
-.wrap{max-width:1040px;margin:0 auto;padding:28px clamp(16px,4vw,36px) 56px}
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
-.eyebrow{margin:0;font-size:14px;color:var(--mut);letter-spacing:.02em}
-h1{font-size:44px;line-height:1.05;margin:2px 0 0;font-weight:700;font-stretch:80%}
-h2{font-size:22px;margin:0 0 4px;font-weight:700;font-stretch:90%}
-.mut{color:var(--mut);font-size:15px;margin:0}
-.sources{display:flex;flex-wrap:wrap;gap:8px}
-.src{font-size:13px;border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--mut)}
-.src.live{background:var(--gold);color:var(--gi);font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:24px 0 4px}
-.kpi{background:var(--soft);border-radius:16px;padding:16px 18px}
-.kpi .l{font-size:13px;color:var(--mut)}
-.kpi .v{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;font-stretch:85%;margin:6px 0 2px}
-.kpi .s{font-size:13.5px}
-.sec{border-top:1px solid var(--line);margin-top:30px;padding-top:20px}
-.idea{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
-.idea.first{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
-.idea p{margin:4px 0 0;font-size:14.5px;color:var(--mut)}
-.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--line)}
-.chip.done{background:var(--gold);color:var(--gi)}
-.bars{display:grid;gap:16px;margin-top:16px}
-.bar .bl{display:flex;justify-content:space-between;gap:10px;font-size:15px}
-.bar .bt{height:10px;border-radius:6px;background:var(--line);margin:6px 0 4px;overflow:hidden}
-.bar .bt i{display:block;height:100%;background:var(--gold);border-radius:6px}
-.bar.lo .bt i{background:var(--mut)}
-.bar small{font-size:13px;color:var(--mut)}
-.find{margin:18px 0 0;padding-left:22px}.find li{margin:0 0 9px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
-.pil{background:var(--soft);border-radius:14px;padding:14px 16px;display:grid;gap:6px;justify-items:start}
-.tw{overflow-x:auto;margin-top:12px}
-.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
-.tbl th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
-.tbl .n{text-align:right;white-space:nowrap}
-.date{font-size:12.5px;color:var(--mut)}
-.tag{font-size:12px;border-radius:99px;padding:1px 8px;background:var(--line);white-space:nowrap}
-.tag.News{background:var(--gold);color:var(--gi)}
-.spark{height:4px;border-radius:3px;background:var(--line);margin-top:6px;max-width:260px;overflow:hidden}.spark i{display:block;height:100%;background:var(--gold)}
-.foot{margin-top:40px;font-size:13px;color:var(--mut)}
-@media(max-width:600px){h1{font-size:36px}.kpi .v{font-size:28px}}
+@import "tailwindcss";
+
+/* Peacock & marigold theme. shadcn tokens: change colours here only. */
+:root {
+  --radius: 1rem;
+  --background: oklch(0.255 0.04 200);      /* deep peacock teal */
+  --foreground: oklch(0.96 0.01 160);
+  --card: oklch(0.31 0.045 200);
+  --card-foreground: oklch(0.96 0.01 160);
+  --popover: oklch(0.31 0.045 200);
+  --popover-foreground: oklch(0.96 0.01 160);
+  --primary: oklch(0.79 0.15 75);           /* marigold: done, agreed, main action */
+  --primary-foreground: oklch(0.2 0.04 75);
+  --secondary: oklch(0.36 0.045 200);
+  --secondary-foreground: oklch(0.96 0.01 160);
+  --muted: oklch(0.36 0.045 200);
+  --muted-foreground: oklch(0.8 0.03 180);
+  --accent: oklch(0.36 0.045 200);
+  --accent-foreground: oklch(0.96 0.01 160);
+  --destructive: oklch(0.7 0.16 33);        /* kumkum: only what needs you */
+  --destructive-foreground: oklch(0.2 0.04 33);
+  --info: oklch(0.81 0.09 180);             /* Claude is working */
+  --border: oklch(0.4 0.045 200);
+  --input: oklch(0.4 0.045 200);
+  --ring: oklch(0.79 0.15 75);
+  --chart-1: oklch(0.79 0.15 75);
+  --chart-2: oklch(0.81 0.09 180);
+  --chart-3: oklch(0.7 0.16 33);
+  --chart-4: oklch(0.62 0.04 190);
+  --chart-5: oklch(0.88 0.08 95);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek Telugu", "Noto Sans Telugu", "Inter", ui-sans-serif, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { color-scheme: dark; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.08em];
+}

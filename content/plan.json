@@ -3,16 +3,23 @@
   "niche": {
     "name": "Australia in Telugu: what matters, explained simply",
     "pillars": [
-      { "name": "Alerts and explainers", "share": "2 a week", "why": "Scams, cyber attacks, new rules, costs and visas. Shareable and useful: grows subscribers." },
-      { "name": "Temple stories", "share": "1 a week", "why": "Sydney temples and pilgrimages, with a story or fact in the first line. Keeps the loyal audience." },
-      { "name": "Places, only with a hook", "share": "Optional", "why": "Only with a useful angle ('book this before Christmas', 'free in Sydney'). Not just pretty footage." }
+      {
+        "name": "Alerts and explainers",
+        "share": "2 a week",
+        "why": "Scams, cyber attacks, new rules, costs and visas. Shareable and useful: grows subscribers."
+      },
+      {
+        "name": "Temple stories",
+        "share": "1 a week",
+        "why": "Sydney temples and pilgrimages, with a story or fact in the first line. Keeps the loyal audience."
+      },
+      {
+        "name": "Places, only with a hook",
+        "share": "Optional",
+        "why": "Only with a useful angle ('book this before Christmas', 'free in Sydney'). Not just pretty footage."
+      }
     ]
   },
-  "ideas": [
-    { "title": "Christmas Parcel Scam: don't click that text", "why": "Direct follow-up to your 10K cyber Reel. Parcel scam texts peak before Christmas.", "status": "Script ready" },
-    { "title": "New Year's Eve in Sydney: rules and tips in Telugu", "why": "Timely for 31 Dec: where to watch, what you can't bring, transport. Useful and shareable.", "status": "Idea" },
-    { "title": "Things normal in Australia that shock Telugu people", "why": "This 'abroad' format is breaking out: an 8K-subscriber Telugu creator in Australia hit 108K views.", "status": "Idea" }
-  ],
   "trends": [
     "Telugu-abroad culture Shorts are breaking out on small channels (108K and 91K views on 8K-subscriber channels).",
     "'Aussies call these …' style explainers: 208K views on a 28K channel.",
