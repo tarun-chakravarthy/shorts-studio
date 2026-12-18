@@ -12,13 +12,22 @@ Mr_Teee's studio: what needs you today, what's working on YouTube and Instagram,
 ## Pages and endpoints
 | Route | What |
 |---|---|
-| `/` | Today: needs you, Claude is on it, done, can wait, channel summary |
-| `/insights` | KPIs, charts, findings, niche, Shorts and Reels tables |
-| `/projects`, `/projects/:id` | Every Short and its script, posting kit and sources |
-| `GET /api/insights` | The full analysis as JSON |
-| `GET/POST /api/projects` | List or create projects |
-| `GET/PATCH /api/projects/:id` | Read or move a project to the next step |
+| `/` | Today: needs you, Claude's turn, ready to build, can wait, posted, channel summary |
+| `/insights/youtube`, `/insights/instagram` | Per-platform insights, accounts grouped, with an as-of time |
+| `/projects` | The shelf: every Short in one list, with its stage and who it's waiting on. New idea box |
+| `/projects/:id` | The storyboard: seven stages on one page, each building on the last |
+| `GET /api/insights[/youtube or /instagram]` | The analysis as JSON |
+| `GET/POST /api/projects` | List projects, or start a new idea `{ title, idea? }` |
+| `GET /api/projects/:id` | One project with its storyboard |
+| `PATCH /api/projects/:id` | Fill or edit stages: `{ "storyboard": { "story": {…} } }` (how Claude saves its work) |
+| `POST /api/projects/:id` | `{ "action": "approve" \| "pick-angle" \| "reopen" \| "mark-posted" }` |
+| `GET /api/projects/:id/prompt` | The "Ask Claude" prompt for the current stage |
 | `GET /api/health` | What's connected (no secrets) |
+
+## How a Short moves
+Idea → Angles → Research → Story → Scenes → Audio → Final draft. The storyboard schema is in `lib/storyboard.ts`.
+Each stage is **Claude's turn** (empty, press *Ask Claude* and paste the prompt in Claude) or **Needs you** (filled, approve it).
+Story writes the beats; Scenes and Audio fill each beat; Final draft is one table per beat: line, shot, sound.
 
 ## It works with nothing set
 With no keys it shows the 18 Dec 2026 snapshot and seed projects, read-only. Add these in Vercel → Project → Settings → Environment Variables:

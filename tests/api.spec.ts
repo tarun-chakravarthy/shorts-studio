@@ -31,12 +31,25 @@ test.describe("API", () => {
 
   test("GET /api/projects lists projects by priority", async ({ request }) => {
     const { projects } = await (await request.get("/api/projects")).json();
-    expect(projects[0].id).toBe("parcel-scam-te");
+    expect(projects[0]).toMatchObject({ id: "parcel-scam-te", stage: "story", status: "review" });
   });
 
-  test("PATCH validates input, then refuses without a database", async ({ request }) => {
-    expect((await request.patch("/api/projects/parcel-scam-te", { data: { step: "nope" } })).status()).toBe(400);
-    expect((await request.patch("/api/projects/parcel-scam-te", { data: { step: "story" } })).status()).toBe(503);
+  test("Ask Claude prompt carries what's been decided", async ({ request }) => {
+    const res = await request.get("/api/projects/parcel-scam-te/prompt");
+    const text = await res.text();
+    expect(text).toContain('Fill the "Story" stage');
+    expect(text).toContain("Angles: The text you'll get");
+    expect(text).toContain("Claude Code edits with ffmpeg");
+  });
+
+  test("Writes validate input, then refuse without a database", async ({ request }) => {
+    expect((await request.post("/api/projects", { data: { title: "x" } })).status()).toBe(400);
+    expect((await request.post("/api/projects", { data: { title: "Sydney rent explained" } })).status()).toBe(503);
+    expect((await request.patch("/api/projects/parcel-scam-te", { data: { storyboard: { story: { lengthSec: 9999 } } } })).status()).toBe(400);
+    expect((await request.post("/api/projects/parcel-scam-te", { data: { action: "nope" } })).status()).toBe(400);
+    expect((await request.post("/api/projects/nye-sydney-te", { data: { action: "pick-angle", angleId: "missing" } })).status()).toBe(409);
+    expect((await request.post("/api/projects/nye-sydney-te", { data: { action: "approve" } })).status()).toBe(409); // no angle picked yet
+    expect((await request.post("/api/projects/parcel-scam-te", { data: { action: "approve" } })).status()).toBe(503);
   });
 
   test("Unknown project is a 404", async ({ request }) => {

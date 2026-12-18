@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("Today shows the greeting and what needs you", async ({ page }) => {
+test("Today shows what needs you and links into the storyboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Mr.T");
-  const card = page.getByTestId("needs-you").first();
-  await expect(card).toContainText("Parcel Scam");
-  await expect(card.getByRole("button", { name: "Approve script" })).toBeDisabled(); // read-only without a database
+  const card = page.getByTestId("needs-you").filter({ hasText: "Parcel Scam" });
+  await expect(card).toContainText("Story");
+  await card.getByRole("link", { name: "Review script" }).click();
+  await expect(page).toHaveURL(/\/projects\/parcel-scam-te#stage-story$/);
 });
 
 test("Insights opens on YouTube, with channels grouped and an as-of time", async ({ page }) => {
@@ -33,11 +34,38 @@ test("Instagram tab shows its own insights", async ({ page }) => {
   await expect(page.getByTestId("reels-table").locator("tbody tr").first()).toContainText("Australia Under Cyber Attack");
 });
 
-test("Projects list links to a script", async ({ page }) => {
+test("Projects is one list, grouped, opening the storyboard", async ({ page }) => {
   await page.goto("/projects");
-  await page.getByTestId("projects-table").getByRole("link", { name: /Parcel Scam/ }).click();
+  await expect(page.getByLabel("New idea")).toBeDisabled(); // read-only without a database
+  const active = page.getByTestId("projects-active");
+  await expect(active.locator("li").first()).toContainText("Parcel Scam"); // needs you comes first
+  await expect(page.getByTestId("projects-posted")).toContainText("Cyber Attack");
+  await active.getByRole("link", { name: /Parcel Scam/ }).click();
   await expect(page).toHaveURL(/\/projects\/parcel-scam-te$/);
-  await expect(page.getByTestId("script").locator("li")).toHaveCount(9);
+});
+
+test("Storyboard folds finished stages, opens the current one, previews the rest", async ({ page, isMobile }) => {
+  await page.goto("/projects/parcel-scam-te");
+  const sb = page.getByTestId("storyboard");
+  await expect(sb.locator('[data-state="done"]')).toHaveCount(3);
+  await expect(sb.locator('[data-state="current"]')).toHaveAttribute("data-stage", "story");
+  await expect(sb.locator('[data-state="upcoming"]')).toHaveCount(3);
+  await expect(page.getByTestId("beats").locator("li")).toHaveCount(9);
+  if (isMobile) await expect(page.getByText("Stage 4 of 7: Story")).toBeVisible();
+  else await expect(page.getByRole("navigation", { name: "Stages" }).getByRole("link", { name: /Story/ })).toHaveAttribute("aria-current", "step");
+  // A folded stage keeps its decision and opens on click.
+  const angles = sb.locator('[data-stage="angles"]');
+  await expect(angles).toContainText("The text you'll get");
+  await angles.locator("summary").click();
+  await expect(angles.getByTestId("angles")).toContainText("Picked");
+});
+
+test("Angles stage asks you to pick before moving on", async ({ page }) => {
+  await page.goto("/projects/nye-sydney-te");
+  const current = page.getByTestId("storyboard").locator('[data-state="current"]');
+  await expect(current).toHaveAttribute("data-stage", "angles");
+  await expect(current.getByRole("button", { name: "Pick this angle" })).toHaveCount(3);
+  await expect(current.getByRole("button", { name: "Pick an angle first" })).toBeDisabled();
 });
 
 test("Main navigation works", async ({ page }) => {

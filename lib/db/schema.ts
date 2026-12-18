@@ -1,31 +1,31 @@
 import { index, integer, jsonb, pgEnum, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { STAGE_IDS, STATUSES, type Storyboard } from "@/lib/storyboard";
 
-export const projectStep = pgEnum("project_step", ["idea", "script", "story", "build", "review", "done"]);
+export const projectStage = pgEnum("project_stage", STAGE_IDS);
+export const projectStatus = pgEnum("project_status", STATUSES);
 export const platform = pgEnum("platform", ["youtube", "instagram"]);
 
-/** One Short, from idea to posted. */
+/**
+ * One Short. Projects lists them; the storyboard (one JSON document) is where the work happens.
+ * Keeping the storyboard in one column means a stage can grow without a migration.
+ */
 export const projects = pgTable(
   "projects",
   {
     id: text("id").primaryKey(),
     title: text("title").notNull(),
-    titleEn: text("title_en"),
     series: text("series"),
-    step: projectStep("step").notNull().default("idea"),
-    /** Higher shows first in "Next up". */
+    stage: projectStage("stage").notNull().default("idea"),
+    status: projectStatus("status").notNull().default("draft"),
+    /** Higher shows first. */
     priority: integer("priority").notNull().default(0),
     why: text("why"),
-    script: text("script"),
-    approach: text("approach"),
-    thumbnail: text("thumbnail"),
-    pinnedComment: text("pinned_comment"),
-    endCard: text("end_card"),
     postOn: text("post_on"),
-    sources: jsonb("sources").$type<string[]>().notNull().default([]),
+    storyboard: jsonb("storyboard").$type<Storyboard>().notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("projects_step_idx").on(t.step)]
+  (t) => [index("projects_stage_idx").on(t.stage), index("projects_status_idx").on(t.status)]
 );
 
 /** A copy of the insights each day, so trends can be charted over time. */
@@ -42,4 +42,3 @@ export const metricSnapshots = pgTable(
 
 export type Project = typeof projects.$inferSelect;
 export type NewProject = typeof projects.$inferInsert;
-export type ProjectStep = (typeof projectStep.enumValues)[number];

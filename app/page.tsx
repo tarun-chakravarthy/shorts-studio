@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { CircleDashed } from "lucide-react";
 import { formatAsOf } from "@/components/insights/as-of";
 import { KpiGrid } from "@/components/insights/kpi-grid";
 import { MixBars } from "@/components/insights/mix-bars";
+import { AskClaude } from "@/components/project/ask-claude";
+import { StageProgress } from "@/components/project/stage-progress";
 import { SectionHeading } from "@/components/section-heading";
-import { ApproveButton } from "@/components/today/approve-button";
 import { WeekTracker } from "@/components/today/week-tracker";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Project } from "@/lib/db/schema";
 import { getInsights } from "@/lib/insights";
-import { isReadOnly, listProjects } from "@/lib/repo/projects";
+import { listProjects } from "@/lib/repo/projects";
+import { stageLabel, stageSummary } from "@/lib/storyboard";
 
 export const revalidate = 3600;
 
@@ -19,13 +21,27 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
+const REVIEW_VERB = { idea: "Review idea", angles: "Pick an angle", research: "Review research", story: "Review script", scenes: "Review scenes", audio: "Review audio", final: "Review final draft" } as const;
+
+function ProjectLine({ p, action }: { p: Project; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-3">
+      <div className="min-w-0 flex-1">
+        <Link href={`/projects/${p.id}`} className="font-semibold hover:underline">{p.title}</Link>
+        <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><StageProgress stage={p.stage} status={p.status} />{stageLabel(p.stage)}</div>
+      </div>
+      {action}
+    </div>
+  );
+}
+
 export default async function TodayPage() {
   const [{ youtube, instagram }, projects] = await Promise.all([getInsights(), listProjects()]);
-  const readOnly = isReadOnly();
-  const needsYou = projects.filter((p) => ["script", "story", "review"].includes(p.step));
-  const working = projects.filter((p) => p.step === "build");
-  const done = projects.filter((p) => p.step === "done");
-  const ideas = projects.filter((p) => p.step === "idea");
+  const needsYou = projects.filter((p) => p.status === "review" && p.stage !== "idea");
+  const claudesTurn = projects.filter((p) => p.status === "draft");
+  const ready = projects.filter((p) => p.status === "ready");
+  const posted = projects.filter((p) => p.status === "posted");
+  const canWait = projects.filter((p) => p.status === "review" && p.stage === "idea");
   const ytLive = youtube.provenance.every((p) => p.source === "live");
   const igLive = instagram.provenance.every((p) => p.source === "live");
   const offline = (ytLive ? 0 : 1) + (igLive ? 0 : 1);
@@ -51,26 +67,17 @@ export default async function TodayPage() {
             <SectionHeading tone="urgent">Needs you</SectionHeading>
             {needsYou.map((p) => (
               <Card key={p.id} data-testid="needs-you" className="border-destructive">
-                <CardHeader>
-                  <div className="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
-                    <span className="capitalize">{p.step} · {p.series}</span>
+                <CardContent className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-2"><StageProgress stage={p.stage} status={p.status} />{stageLabel(p.stage)} · waiting for your yes</span>
                     {p.postOn && <span>Post {p.postOn}</span>}
                   </div>
                   <CardTitle className="font-display text-2xl tracking-tight">{p.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3">
-                  {p.script && (
-                    <p lang="te" className="rounded-md bg-background px-4 py-3 font-display text-lg leading-relaxed">
-                      {p.script.split("\n")[0]}
-                      <span className="block text-sm text-muted-foreground">+ {p.script.split("\n").length - 1} more lines{p.sources.length ? ` · ${p.sources.length} sources` : ""}</span>
-                    </p>
-                  )}
-                  {p.why && <p className="text-muted-foreground">Why this one: {p.why}</p>}
+                  {stageSummary(p.stage, p.storyboard) && <p className="text-muted-foreground">{stageSummary(p.stage, p.storyboard)}</p>}
+                  <div>
+                    <Link href={`/projects/${p.id}#stage-${p.stage}`} className={buttonVariants()}>{REVIEW_VERB[p.stage]}</Link>
+                  </div>
                 </CardContent>
-                <CardFooter>
-                  <ApproveButton id={p.id} step={p.step} readOnly={readOnly} />
-                  <Link href={`/projects/${p.id}`} className={buttonVariants({ variant: "outline" })}>Read full script</Link>
-                </CardFooter>
               </Card>
             ))}
             {offline > 0 && (
@@ -87,47 +94,44 @@ export default async function TodayPage() {
           </div>
         )}
 
-        <div className="flex flex-col gap-3">
-          <SectionHeading tone="working">Claude is on it</SectionHeading>
-          <Card>
-            <CardContent className="flex flex-col divide-y py-1">
-              {working.length ? (
-                working.map((p) => (
-                  <div key={p.id} className="flex items-center gap-3 py-3">
-                    <CircleDashed className="size-5 text-info" aria-hidden />
-                    <div className="flex-1"><b className="font-semibold">Building “{p.title}”</b><div className="text-sm text-muted-foreground">Claude Code is cutting the video</div></div>
-                  </div>
-                ))
-              ) : (
-                <div className="flex items-center gap-3 py-3 text-muted-foreground">
-                  <CircleDashed className="size-5 text-info" aria-hidden />
-                  Nothing building yet. Approve a script and story to start the next video.
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {done.length > 0 && (
+        {claudesTurn.length > 0 && (
           <div className="flex flex-col gap-3">
-            <SectionHeading tone="done">Done</SectionHeading>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
-              {done.map((p) => (
-                <Card key={p.id}><CardContent><b className="font-semibold">{p.title}</b><p className="mt-1 text-sm text-muted-foreground">{p.why}</p></CardContent></Card>
-              ))}
-            </div>
+            <SectionHeading tone="working">Claude&apos;s turn</SectionHeading>
+            <Card><CardContent className="flex flex-col divide-y py-1">
+              {claudesTurn.map((p) => <ProjectLine key={p.id} p={p} action={<AskClaude projectId={p.id} label={`Ask Claude for ${stageLabel(p.stage).toLowerCase()}`} />} />)}
+            </CardContent></Card>
           </div>
         )}
 
-        {ideas.length > 0 && (
+        {ready.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <SectionHeading tone="done">Ready to build</SectionHeading>
+            <Card><CardContent className="flex flex-col divide-y py-1">
+              {ready.map((p) => <ProjectLine key={p.id} p={p} action={<Link href={`/projects/${p.id}#stage-final`} className={buttonVariants({ variant: "outline" })}>Open production pack</Link>} />)}
+            </CardContent></Card>
+          </div>
+        )}
+
+        {canWait.length > 0 && (
           <div className="flex flex-col gap-3">
             <SectionHeading tone="quiet">Can wait</SectionHeading>
-            {ideas.map((p) => (
-              <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed px-4 py-3 text-muted-foreground">
-                <span><b className="font-semibold text-foreground">{p.title}</b> · {p.why}</span>
-                <ApproveButton id={p.id} step={p.step} readOnly={readOnly} />
-              </div>
+            {canWait.map((p) => (
+              <Link key={p.id} href={`/projects/${p.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed px-4 py-3 text-muted-foreground hover:bg-secondary/40">
+                <span><b className="font-semibold text-foreground">{p.title}</b>{p.why ? ` · ${p.why}` : ""}</span>
+                <span className="text-sm">Idea →</span>
+              </Link>
             ))}
+          </div>
+        )}
+
+        {posted.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <SectionHeading tone="done">Posted</SectionHeading>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
+              {posted.map((p) => (
+                <Card key={p.id}><CardContent><b className="font-semibold">{p.title}</b><p className="mt-1 text-sm text-muted-foreground">{p.why}</p></CardContent></Card>
+              ))}
+            </div>
           </div>
         )}
       </section>
