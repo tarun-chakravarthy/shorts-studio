@@ -37,7 +37,7 @@ export function ShortsTable({ rows }: { rows: Row[] }) {
   const table = useReactTable({ data: rows, columns, state: { sorting }, onSortingChange: setSorting, getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel() });
 
   return (
-    <Table data-testid="shorts-table">
+    <Table data-testid="shorts-table" aria-label="Shorts">
       <TableHeader>
         {table.getHeaderGroups().map((hg) => (
           <TableRow key={hg.id}>

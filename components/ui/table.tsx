@@ -2,8 +2,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  // Focusable so keyboard users can scroll a wide table on a phone.
   return (
-    <div className="relative w-full overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label={props["aria-label"] ?? "Table"} className="relative w-full overflow-x-auto rounded-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60">
       <table data-slot="table" className={cn("w-full caption-bottom text-sm tabular-nums", className)} {...props} />
     </div>
   );

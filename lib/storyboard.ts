@@ -115,7 +115,7 @@ export function askClaudePrompt(p: { id: string; title: string; stage: StageId; 
     `Channel: Telugu creator in Sydney. Niche: Australia in Telugu, what matters, explained simply. Voiceover in natural Tenglish.`,
     p.stage === "story" || p.stage === "scenes" ? `Keep it buildable: ${CLAUDE_CODE_LIMITS}` : "",
     p.stage === "research" ? "Look for real, similar videos and Reels and check the numbers. Don't invent any." : "",
-    `Save it with PATCH ${appUrl}/api/projects/${p.id} and body {"storyboard": {"${p.stage}": …}}, matching the storyboard schema in lib/storyboard.ts.`,
+    `Save it with PATCH ${appUrl}/api/projects/${p.id}, header "Authorization: Bearer $SHORTS_STUDIO_API_KEY", body {"storyboard": {"${p.stage}": …}}, matching the storyboard schema in lib/storyboard.ts. If you can't call the API, give me the JSON instead.`,
   ]
     .filter(Boolean)
     .join("\n\n");

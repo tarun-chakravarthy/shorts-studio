@@ -32,7 +32,7 @@ Story writes the beats; Scenes and Audio fill each beat; Final draft is one tabl
 ## It works with nothing set
 With no keys it shows the 18 Dec 2026 snapshot and seed projects, read-only. Add these in Vercel → Project → Settings → Environment Variables:
 
-1. **`APP_PASSWORD`**: keeps it private (browser asks for any user name + this password).
+1. **`APP_PASSWORD`**: keeps it private (browser asks for any user name + this password). **`API_KEY`**: a long random string that lets Claude save stages through the API. With a database but neither set, saving is refused.
 2. **`DATABASE_URL`**: Vercel → Storage → create Neon Postgres. Then locally: `npm run db:push && npm run db:seed`.
 3. **YouTube** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`):
    Google Cloud → enable *YouTube Data API v3* and *YouTube Analytics API* → OAuth consent screen (External, then **Publish**, or the token expires in 7 days) → OAuth client ID, type *Desktop app* → on your Mac run `GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=… npm run google-token`.
@@ -44,7 +44,8 @@ npm install
 npm run dev
 npm run typecheck
 npx playwright install chromium   # once
-npm test
+npm test                          # pages, API, access control, accessibility (axe), seed data
+npm run db:migrate                # apply drizzle/ migrations (needs DATABASE_URL)
 ```
 
 ## Where to change things

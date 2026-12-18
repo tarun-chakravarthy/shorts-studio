@@ -1,5 +1,5 @@
 import { index, integer, jsonb, pgEnum, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
-import { STAGE_IDS, STATUSES, type Storyboard } from "@/lib/storyboard";
+import { STAGE_IDS, STATUSES, type Storyboard } from "../storyboard";
 
 export const projectStage = pgEnum("project_stage", STAGE_IDS);
 export const projectStatus = pgEnum("project_status", STATUSES);

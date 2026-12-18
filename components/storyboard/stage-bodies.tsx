@@ -115,7 +115,7 @@ export function ScenesBody({ sb }: Props) {
   const beats = sb.story?.beats ?? [];
   const shots = new Map(sb.scenes?.shots.map((s) => [s.beatId, s]));
   return (
-    <Table data-testid="scenes">
+    <Table data-testid="scenes" aria-label="Scenes per beat">
       <TableHeader><TableRow><TableHead className="w-8">#</TableHead><TableHead>Beat</TableHead><TableHead>Shot</TableHead><TableHead>Source</TableHead></TableRow></TableHeader>
       <TableBody>
         {beats.map((b, i) => {
@@ -175,7 +175,7 @@ export function FinalBody({ project, sb }: Props) {
   const f = sb.final;
   return (
     <div className="flex flex-col gap-5">
-      <Table data-testid="production-pack">
+      <Table data-testid="production-pack" aria-label="Production pack">
         <TableHeader><TableRow><TableHead className="w-8">#</TableHead><TableHead>Line</TableHead><TableHead>Shot</TableHead><TableHead>Sound</TableHead></TableRow></TableHeader>
         <TableBody>
           {beats.map((b, i) => (

@@ -27,7 +27,8 @@ const APPROVE: Record<StageId, string> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProject((await params).id);
-  return { title: p?.title ?? "Storyboard" };
+  if (!p) notFound(); // runs before streaming starts, so the response is a real 404
+  return { title: p.title };
 }
 
 export default async function StoryboardPage({ params }: Props) {

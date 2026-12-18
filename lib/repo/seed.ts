@@ -1,4 +1,4 @@
-import type { Project } from "@/lib/db/schema";
+import type { Project } from "../db/schema";
 
 const at = new Date("2026-12-18T03:30:00Z");
 const base = { createdAt: at, updatedAt: at, postOn: null, series: null as string | null, why: null as string | null };

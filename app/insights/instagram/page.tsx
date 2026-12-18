@@ -35,7 +35,7 @@ export default async function InstagramInsightsPage() {
       <Card>
         <CardHeader><CardTitle>Reels</CardTitle><CardDescription>Most viewed first</CardDescription></CardHeader>
         <CardContent className="pt-2">
-          <Table data-testid="reels-table">
+          <Table data-testid="reels-table" aria-label="Reels">
             <TableHeader>
               <TableRow>
                 <TableHead>Reel</TableHead>
