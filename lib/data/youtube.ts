@@ -1,6 +1,6 @@
 import { classify } from "./classify";
 import { youtubeSnapshot } from "./snapshot";
-import type { Video, YouTubeData } from "./types";
+import type { Video, YouTubeChannelData } from "./types";
 
 const REVALIDATE = 3600; // refresh at most once an hour
 
@@ -42,7 +42,12 @@ const TRAFFIC: Record<string, string> = {
   YT_CHANNEL: "Channel page",
 };
 
-export async function getYouTube(): Promise<YouTubeData> {
+/** Every connected channel's numbers. One Google token = one channel today; add more as they're linked. */
+export async function getYouTube(): Promise<YouTubeChannelData[]> {
+  return [await getChannel()];
+}
+
+async function getChannel(): Promise<YouTubeChannelData> {
   if (!process.env.GOOGLE_REFRESH_TOKEN || !process.env.GOOGLE_CLIENT_ID) return youtubeSnapshot;
   try {
     const token = await accessToken();
@@ -71,6 +76,7 @@ export async function getYouTube(): Promise<YouTubeData> {
       const s = stats.get(v.id) || [0, 0, 0, 0, 0];
       return {
         id: v.id,
+        channelId: channel.id,
         title: v.snippet.title,
         publishedAt: v.snippet.publishedAt.slice(0, 10),
         type: classify(v.snippet.title),
@@ -89,6 +95,9 @@ export async function getYouTube(): Promise<YouTubeData> {
 
     return {
       source: "live",
+      via: "YouTube Analytics API",
+      asOf: new Date().toISOString(),
+      channelId: channel.id,
       subscribers: +(channel?.statistics?.subscriberCount || 0),
       videos,
       formats: { shorts: fm.shorts || 0, longform: (fm.videoOnDemand || 0) + (fm.liveStream || 0) },

@@ -5,10 +5,10 @@ import { createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, use
 import { ArrowDownUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { Insights } from "@/lib/insights";
+import type { YouTubeInsights } from "@/lib/insights";
 import { fmt } from "@/lib/utils";
 
-type Row = Insights["recentShorts"][number];
+type Row = YouTubeInsights["recentShorts"][number];
 const col = createColumnHelper<Row>();
 const num = (key: "views" | "engagedPct" | "likes" | "shares" | "subs", header: string, suffix = "") =>
   col.accessor(key, { header, sortDescFirst: true, cell: (c) => `${fmt(c.getValue())}${suffix}`, meta: { numeric: true } });
@@ -20,7 +20,7 @@ const columns = [
     cell: (c) => (
       <div className="min-w-56">
         <a className="hover:underline" href={`https://youtube.com/shorts/${c.row.original.id}`} target="_blank" rel="noreferrer">{c.getValue()}</a>
-        <div className="text-xs text-muted-foreground">{c.row.original.publishedAt}</div>
+        <div className="text-xs text-muted-foreground">{c.row.original.publishedAt} · {c.row.original.channelName}</div>
       </div>
     ),
   }),

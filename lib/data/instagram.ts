@@ -1,5 +1,5 @@
 import { instagramSnapshot } from "./snapshot";
-import type { InstagramData, Reel } from "./types";
+import type { InstagramAccountData, Reel } from "./types";
 
 const REVALIDATE = 3600;
 const V = process.env.IG_API_VERSION || "v23.0";
@@ -23,9 +23,15 @@ async function insights(id: string) {
   }
 }
 
-export async function getInstagram(): Promise<InstagramData> {
+/** Every connected Instagram account's numbers. */
+export async function getInstagram(): Promise<InstagramAccountData[]> {
+  return [await getAccount()];
+}
+
+async function getAccount(): Promise<InstagramAccountData> {
   if (!process.env.IG_ACCESS_TOKEN) return instagramSnapshot;
   try {
+    const me = await get("me?fields=user_id");
     const media = await get("me/media?fields=id,caption,media_product_type,timestamp&limit=25");
     const reels = (media.data || []).filter((m: any) => m.media_product_type === "REELS");
     const rows: Reel[] = await Promise.all(
@@ -35,6 +41,7 @@ export async function getInstagram(): Promise<InstagramData> {
         const watch = val("ig_reels_avg_watch_time");
         return {
           id: m.id,
+          accountId: String(me.user_id ?? me.id),
           title: (m.caption || "Untitled").split("\n")[0].replace(/#\S+/g, "").trim().slice(0, 70) || "Untitled",
           postedAt: m.timestamp.slice(0, 10),
           views: val("views") ?? 0,
@@ -45,7 +52,7 @@ export async function getInstagram(): Promise<InstagramData> {
       })
     );
     rows.sort((a, b) => b.views - a.views);
-    return { source: "live", reels: rows };
+    return { source: "live", via: "Instagram API", asOf: new Date().toISOString(), accountId: String(me.user_id ?? me.id), reels: rows };
   } catch (e: any) {
     return { ...instagramSnapshot, error: e.message };
   }

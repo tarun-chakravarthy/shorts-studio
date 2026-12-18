@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CircleDashed } from "lucide-react";
+import { formatAsOf } from "@/components/insights/as-of";
 import { KpiGrid } from "@/components/insights/kpi-grid";
 import { MixBars } from "@/components/insights/mix-bars";
 import { SectionHeading } from "@/components/section-heading";
@@ -19,13 +20,17 @@ function greeting() {
 }
 
 export default async function TodayPage() {
-  const [insights, projects] = await Promise.all([getInsights(), listProjects()]);
+  const [{ youtube, instagram }, projects] = await Promise.all([getInsights(), listProjects()]);
   const readOnly = isReadOnly();
   const needsYou = projects.filter((p) => ["script", "story", "review"].includes(p.step));
   const working = projects.filter((p) => p.step === "build");
   const done = projects.filter((p) => p.step === "done");
   const ideas = projects.filter((p) => p.step === "idea");
-  const offline = [insights.sources.youtube, insights.sources.instagram].filter((s) => s !== "live").length;
+  const ytLive = youtube.provenance.every((p) => p.source === "live");
+  const igLive = instagram.provenance.every((p) => p.source === "live");
+  const offline = (ytLive ? 0 : 1) + (igLive ? 0 : 1);
+  const asOf = [...youtube.provenance, ...instagram.provenance].map((p) => p.asOf).sort()[0];
+  const summary = [youtube.kpis[0], youtube.kpis[1], instagram.kpis[1], youtube.kpis[3]];
   const asks = needsYou.length + (offline ? 1 : 0);
   const date = new Date().toLocaleDateString("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "short" });
 
@@ -36,7 +41,7 @@ export default async function TodayPage() {
           <p className="text-sm text-muted-foreground">{date}</p>
           <h1 className="mt-1 mb-2.5 font-display text-4xl font-semibold leading-none tracking-tight sm:text-5xl">{greeting()}, Mr.T</h1>
           <p className="max-w-2xl text-lg">
-            {insights.findings[0] ?? "Here's where things stand."}{" "}
+            {instagram.findings[0] ?? youtube.findings[0] ?? "Here's where things stand."}{" "}
             {asks > 0 ? <b className="text-destructive">{asks} {asks === 1 ? "thing needs" : "things need"} you.</b> : <b className="text-primary">Nothing needs you.</b>}
           </p>
         </div>
@@ -72,8 +77,8 @@ export default async function TodayPage() {
               <Card>
                 <CardContent className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <CardTitle>Connect {insights.sources.youtube !== "live" && insights.sources.instagram !== "live" ? "YouTube and Instagram" : insights.sources.youtube !== "live" ? "YouTube" : "Instagram"} for live stats</CardTitle>
-                    <CardDescription>Showing the {insights.sources.snapshotDate} snapshot. Add the keys in Vercel and I keep the numbers fresh hourly.</CardDescription>
+                    <CardTitle>Connect {!ytLive && !igLive ? "YouTube and Instagram" : !ytLive ? "YouTube" : "Instagram"} for live stats</CardTitle>
+                    <CardDescription>Showing the vidIQ snapshot from {asOf ? formatAsOf(asOf) : "earlier"}. Add the keys in Vercel and the numbers refresh hourly.</CardDescription>
                   </div>
                   <Badge variant="outline">Setup in README</Badge>
                 </CardContent>
@@ -129,19 +134,22 @@ export default async function TodayPage() {
 
       <aside aria-label="Your channel" className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
         <Card>
-          <CardHeader><h2 className="eyebrow text-muted-foreground">Your channel</h2></CardHeader>
-          <CardContent><KpiGrid kpis={insights.kpis} compact /></CardContent>
+          <CardHeader><h2 className="eyebrow text-muted-foreground">Your channels</h2></CardHeader>
+          <CardContent>
+            <KpiGrid kpis={summary} compact />
+            {asOf && <p className="mt-4 text-xs text-muted-foreground">As of {formatAsOf(asOf)}</p>}
+          </CardContent>
         </Card>
         <Card>
           <CardHeader><h2 className="eyebrow text-muted-foreground">What holds viewers</h2></CardHeader>
           <CardContent>
-            <MixBars mix={insights.mix} />
-            <p className="mt-3 text-xs text-muted-foreground">Engaged views as a share of views, Shorts since {insights.mixFrom}</p>
+            <MixBars mix={youtube.mix} />
+            <p className="mt-3 text-xs text-muted-foreground">Engaged views as a share of views, YouTube Shorts since {youtube.mixFrom}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader><h2 className="eyebrow text-muted-foreground">This week</h2></CardHeader>
-          <CardContent><WeekTracker postedDates={insights.recentShorts.map((v) => v.publishedAt)} /></CardContent>
+          <CardContent><WeekTracker postedDates={youtube.recentShorts.map((v) => v.publishedAt)} /></CardContent>
         </Card>
         <Link href="/insights" className={buttonVariants({ variant: "ghost" })}>All insights →</Link>
       </aside>
