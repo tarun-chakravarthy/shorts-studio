@@ -45,6 +45,8 @@ npm run dev
 npm run typecheck
 npx playwright install chromium   # once
 npm test                          # pages, API, access control, accessibility (axe), seed data
+npm run test:db                   # saving end to end, on an in-memory Postgres (PGlite)
+DATABASE_URL=pglite://memory npm run dev   # work locally with a throwaway database
 npm run db:migrate                # apply drizzle/ migrations (needs DATABASE_URL)
 ```
 

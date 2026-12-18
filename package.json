@@ -14,9 +14,11 @@
     "google-token": "node scripts/google-token.mjs",
     "db:migrate": "drizzle-kit migrate",
     "vercel-build": "tsx scripts/db-setup.ts && next build",
-    "db:setup": "tsx scripts/db-setup.ts"
+    "db:setup": "tsx scripts/db-setup.ts",
+    "test:db": "playwright test -c playwright.db.config.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@neondatabase/serverless": "^1.2.2",
     "@radix-ui/react-slot": "^1.5.4",
     "@tailwindcss/postcss": "^4.3.5",

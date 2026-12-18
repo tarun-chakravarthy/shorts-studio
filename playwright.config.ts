@@ -4,6 +4,7 @@ const PORT = Number(process.env.PORT ?? 3100);
 
 export default defineConfig({
   testDir: "./tests",
+  testIgnore: ["db/**"], // database tests have their own config: playwright.db.config.ts
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
